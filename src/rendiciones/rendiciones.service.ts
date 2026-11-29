@@ -49,15 +49,26 @@ export class RendicionesService {
         if (!cupon) {
           throw new NotFoundException(`No existe un cupón con id ${item.cuponId}.`);
         }
-        if (cupon.cobrador?.id !== dto.cobradorId) {
+
+        const cobradorCoincide =
+          (cupon.cobrador && cupon.cobrador.id === dto.cobradorId) ||
+          (cobrador && Number(cupon.zona) === Number(cobrador.zona));
+
+        if (!cobradorCoincide) {
           throw new BadRequestException(`El cupón ${cupon.id} no pertenece a la zona de este cobrador.`);
         }
 
-        const cobrado = item.cobrado ?? item.importeCobrado > 0;
+        if (!cupon.cobrador) {
+          cupon.cobrador = cobrador;
+        }
+
+        const cobrado = item.cobrado ?? Number(item.importeCobrado) > 0;
+        const importe = Number(item.importeCobrado || cupon.montoTotal || 0);
+
         if (cobrado) {
           cupon.estado = EstadoCupon.PAGADO;
-          cupon.fechaPago = new Date();
-          montoRecaudado += item.importeCobrado;
+          cupon.fechaPago = cupon.fechaPago || new Date();
+          montoRecaudado += importe;
 
           if (cupon.socio) {
             const socio = await manager.findOne(Socio, { where: { id: cupon.socio.id } });
@@ -76,27 +87,54 @@ export class RendicionesService {
 
         const detalle = new RendicionDetalle();
         detalle.cupon = cupon;
-        detalle.importeCobrado = item.importeCobrado;
+        detalle.importeCobrado = importe;
         detalle.cobrado = cobrado;
         detalles.push(detalle);
       }
 
-      const comisionCalculada = montoRecaudado * (Number(cobrador.comisionPorcentaje) / 100);
+      const comisionPorcentaje = Number(cobrador.comisionPorcentaje ?? 10);
+      const comisionCalculada = Math.round(montoRecaudado * (comisionPorcentaje / 100));
       const montoNeto = montoRecaudado - comisionCalculada;
+
+      const parseDateOnly = (value: string): Date => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+          const [year, month, day] = value.split('-').map(Number);
+          return new Date(year, month - 1, day);
+        }
+        return new Date(value);
+      };
 
       const rendicion = manager.create(Rendicion, {
         cobrador,
-        semanaInicio: new Date(dto.semanaInicio),
-        semanaFin: new Date(dto.semanaFin),
+        semanaInicio: parseDateOnly(dto.semanaInicio),
+        semanaFin: parseDateOnly(dto.semanaFin),
         montoRecaudado,
         comisionCalculada,
         montoNeto,
         esUltimaSemanaDelMes: dto.esUltimaSemanaDelMes ?? false,
+        estado: 'PENDIENTE',
         detalles,
       });
 
-      return manager.save(rendicion);
+      const guardada = await manager.save(rendicion);
+      return guardada;
     });
+  }
+
+  async update(id: number, dto: any): Promise<Rendicion> {
+    const rendicion = await this.findOne(id);
+    if (dto.estado) {
+      rendicion.estado = String(dto.estado).toUpperCase();
+    }
+    await this.repo.save(rendicion);
+    return this.findOne(id);
+  }
+
+  async aprobar(id: number): Promise<Rendicion> {
+    const rendicion = await this.findOne(id);
+    rendicion.estado = 'APROBADA';
+    await this.repo.save(rendicion);
+    return this.findOne(id);
   }
 
   findAll(cobradorId?: number): Promise<Rendicion[]> {

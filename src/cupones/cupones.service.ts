@@ -338,4 +338,124 @@ export class CuponesService {
     cupon.estado = EstadoCupon.DEVUELTO;
     return this.repo.save(cupon);
   }
+
+  async create(dto: any): Promise<Cupon> {
+    const socioId = Number(dto.socioId);
+    if (!socioId) {
+      throw new BadRequestException('El id del socio es obligatorio para emitir un recibo.');
+    }
+
+    const socio = await this.sociosRepo.findOne({
+      where: { id: socioId },
+      relations: {
+        grupoFamiliar: true,
+        inscripciones: {
+          actividad: true,
+        },
+        casillero: true,
+      },
+    });
+
+    if (!socio) {
+      throw new NotFoundException(`No existe un socio con id ${socioId}.`);
+    }
+
+    const config = await this.configuracionService.getOrCreate();
+    let periodo = dto.periodo;
+    if (!periodo || !/^\d{4}-\d{2}$/.test(String(periodo).trim())) {
+      periodo = DateUtils.periodo();
+    }
+
+    const montoCuotaSocial =
+      dto.montoCuotaSocial !== undefined
+        ? Number(dto.montoCuotaSocial)
+        : dto.cuotaSocialBase !== undefined
+        ? Number(dto.cuotaSocialBase)
+        : this.montoCuotaPorCategoria(socio.categoria, config);
+
+    const montoActividades =
+      dto.montoActividades !== undefined
+        ? Number(dto.montoActividades)
+        : socio.inscripciones
+            .filter((i) => i.activa)
+            .reduce((acc, i) => acc + Number(i.actividad.arancel), 0);
+
+    const montoCasillero =
+      dto.montoCasillero !== undefined
+        ? Number(dto.montoCasillero)
+        : dto.costoCasillero !== undefined
+        ? Number(dto.costoCasillero)
+        : socio.casillero
+        ? Number(socio.casillero.costoMensual)
+        : 0;
+
+    const descuentoFamiliar = Number(dto.descuentoFamiliar || 0);
+    const recargoPorcentaje = Number(dto.recargoPorcentaje || dto.recargoMoraPorcentaje || 0);
+    const subtotal = Math.max(0, montoCuotaSocial + montoActividades + montoCasillero - descuentoFamiliar);
+    const montoRecargo = Math.round(subtotal * (recargoPorcentaje / 100));
+    const montoTotal =
+      dto.totalPagar !== undefined
+        ? Number(dto.totalPagar)
+        : dto.montoTotal !== undefined
+        ? Number(dto.montoTotal)
+        : subtotal + montoRecargo;
+
+    const zona =
+      dto.zona !== undefined
+        ? Number(dto.zona)
+        : dto.zonaCobro !== undefined
+        ? Number(dto.zonaCobro)
+        : socio.zonaCobro;
+
+    const cobrador = await this.cobradorDeZona(zona);
+
+    let detalleTexto = dto.detalle || '';
+    if (!detalleTexto && dto.detalleActividades && Array.isArray(dto.detalleActividades)) {
+      detalleTexto = dto.detalleActividades.map((a: any) => `${a.nombre}: $${a.monto}`).join('; ');
+    }
+
+    const nuevoCupon = this.repo.create({
+      socio,
+      grupoFamiliar: socio.grupoFamiliar || null,
+      periodo: String(periodo).slice(0, 10),
+      zona,
+      cobrador,
+      montoCuotaSocial,
+      montoActividades,
+      montoCasillero,
+      recargoPorcentaje,
+      montoTotal,
+      estado: dto.estado || dto.estadoPago || EstadoCupon.PENDIENTE,
+      esReemision: Boolean(dto.esReemision),
+      detalle: detalleTexto || null,
+      fechaPago: dto.fechaPago ? new Date(dto.fechaPago) : null,
+    });
+
+    const guardado = await this.repo.save(nuevoCupon);
+    return this.findOne(guardado.id);
+  }
+
+  async update(id: number, dto: any): Promise<Cupon> {
+    const cupon = await this.findOne(id);
+    if (dto.estadoPago === 'PAGADO' || dto.estado === EstadoCupon.PAGADO) {
+      if (cupon.estado === EstadoCupon.PAGADO) {
+        return cupon;
+      }
+      return this.pagar(id, { fechaPago: dto.fechaPago });
+    }
+    if (dto.estadoPago === 'DEVUELTO' || dto.estado === EstadoCupon.DEVUELTO) {
+      return this.marcarComoDevuelto(id);
+    }
+    if (dto.montoTotal !== undefined) cupon.montoTotal = Number(dto.montoTotal);
+    if (dto.recargoPorcentaje !== undefined) {
+      cupon.recargoPorcentaje = Number(dto.recargoPorcentaje);
+      cupon.esReemision = true;
+    }
+    if (dto.detalle !== undefined) cupon.detalle = dto.detalle;
+    if (dto.fechaPago !== undefined) cupon.fechaPago = dto.fechaPago ? new Date(dto.fechaPago) : null;
+    if (dto.estado && Object.values(EstadoCupon).includes(dto.estado as EstadoCupon)) {
+      cupon.estado = dto.estado as EstadoCupon;
+    }
+    return this.repo.save(cupon);
+  }
 }

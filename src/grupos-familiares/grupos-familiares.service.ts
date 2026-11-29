@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { GrupoFamiliar } from './entities/grupo-familiar.entity';
 import { CreateGrupoFamiliarDto } from './dto/create-grupo-familiar.dto';
+import { VincularIntegranteDto } from './dto/vincular-integrante.dto';
 import { Socio } from '../socios/entities/socio.entity';
 import { RolGrupoFamiliar } from '../common/enums/rol-grupo-familiar.enum';
 import { ConfiguracionService } from '../configuracion/configuracion.service';
@@ -63,6 +64,62 @@ export class GruposFamiliaresService {
     }
 
     await this.sociosRepo.save(socios);
+    return this.findOne(grupo.id);
+  }
+
+  /**
+   * Vincula un socio existente sin grupo familiar al grupo de `socioBaseId`
+   * (creando el grupo familiar si el socio base aún no tenía uno).
+   */
+  async vincularIntegrante(dto: VincularIntegranteDto): Promise<GrupoFamiliar> {
+    if (dto.socioBaseId === dto.familiarId) {
+      throw new BadRequestException('Un socio no puede vincularse consigo mismo.');
+    }
+    if (dto.rolFamiliar === RolGrupoFamiliar.TITULAR) {
+      throw new BadRequestException('El familiar vinculado debe tener rol CONYUGE o HIJO.');
+    }
+
+    const [socioBase, familiar] = await Promise.all([
+      this.sociosRepo.findOne({
+        where: { id: dto.socioBaseId },
+        relations: { grupoFamiliar: true },
+      }),
+      this.sociosRepo.findOne({
+        where: { id: dto.familiarId },
+        relations: { grupoFamiliar: true },
+      }),
+    ]);
+
+    if (!socioBase) {
+      throw new NotFoundException(`No existe un socio con id ${dto.socioBaseId}.`);
+    }
+    if (!familiar) {
+      throw new NotFoundException(`No existe un socio con id ${dto.familiarId}.`);
+    }
+    if (familiar.grupoFamiliar) {
+      throw new BadRequestException(
+        `El socio ${familiar.apellido}, ${familiar.nombre} ya pertenece a otro grupo familiar.`,
+      );
+    }
+
+    let grupo = socioBase.grupoFamiliar;
+    const sociosAGuardar: Socio[] = [];
+
+    if (!grupo) {
+      const config = await this.configuracionService.getOrCreate();
+      grupo = await this.repo.save(
+        this.repo.create({ cuotaGrupal: config.cuotaGrupoFamiliar }),
+      );
+      socioBase.grupoFamiliar = grupo;
+      socioBase.rolGrupoFamiliar = RolGrupoFamiliar.TITULAR;
+      sociosAGuardar.push(socioBase);
+    }
+
+    familiar.grupoFamiliar = grupo;
+    familiar.rolGrupoFamiliar = dto.rolFamiliar;
+    sociosAGuardar.push(familiar);
+
+    await this.sociosRepo.save(sociosAGuardar);
     return this.findOne(grupo.id);
   }
 

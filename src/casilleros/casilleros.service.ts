@@ -5,6 +5,7 @@ import { Casillero } from './entities/casillero.entity';
 import { CreateCasilleroDto } from './dto/create-casillero.dto';
 import { QueryCasilleroDto } from './dto/query-casillero.dto';
 import { OrdenCasillero } from '../common/enums/orden-casillero.enum';
+import { EstadoSocio } from '../common/enums/estado-socio.enum';
 import { Socio } from '../socios/entities/socio.entity';
 import { ConfiguracionService } from '../configuracion/configuracion.service';
 
@@ -71,10 +72,16 @@ export class CasillerosService {
     if (!socio) {
       throw new NotFoundException(`No existe un socio con id ${socioId}.`);
     }
+    if (socio.estado === EstadoSocio.SUSPENDIDO || socio.estado === EstadoSocio.BAJA) {
+      throw new BadRequestException(
+        'No se puede asignar un casillero a un socio suspendido o dado de baja.',
+      );
+    }
 
     casillero.socioId = socio;
     casillero.fechaAlquiler = new Date();
-    return this.repo.save(casillero);
+    const guardado = await this.repo.save(casillero);
+    return this.findOne(guardado.id);
   }
 
   /** Libera el casillero (el socio deja de pagarlo en el próximo cupón). */
@@ -87,7 +94,31 @@ export class CasillerosService {
 
   async update(id: number, dto: CreateCasilleroDto): Promise<Casillero> {
     const casillero = await this.findOne(id);
-    Object.assign(casillero, dto);
-    return this.repo.save(casillero);
+    if (dto.numero !== undefined) {
+      casillero.numero = dto.numero;
+    }
+    if (dto.costoMensual !== undefined) {
+      casillero.costoMensual = dto.costoMensual;
+    }
+    if (dto.fechaAlquiler !== undefined) {
+      casillero.fechaAlquiler = dto.fechaAlquiler ? new Date(dto.fechaAlquiler) : null;
+    }
+    if (dto.socioId !== undefined) {
+      if (dto.socioId === null || Number(dto.socioId) === 0) {
+        casillero.socioId = null;
+        casillero.fechaAlquiler = null;
+      } else {
+        const socio = await this.sociosRepo.findOne({ where: { id: Number(dto.socioId) } });
+        if (!socio) {
+          throw new NotFoundException(`No existe un socio con id ${dto.socioId}.`);
+        }
+        casillero.socioId = socio;
+        if (!casillero.fechaAlquiler) {
+          casillero.fechaAlquiler = new Date();
+        }
+      }
+    }
+    const guardado = await this.repo.save(casillero);
+    return this.findOne(guardado.id);
   }
 }

@@ -1,4 +1,4 @@
-import { Body, Controller, ForbiddenException, Get, Param, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { RendicionesService } from './rendiciones.service';
 import { CreateRendicionDto } from './dto/create-rendicion.dto';
@@ -39,5 +39,17 @@ export class RendicionesController {
       throw new ForbiddenException('Sólo puede consultar sus propias rendiciones.');
     }
     return rendicion;
+  }
+
+  @Patch(':id')
+  @Roles(Role.ADMIN, Role.COBRADOR)
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: any) {
+    return this.service.update(id, dto);
+  }
+
+  @Patch(':id/aprobar')
+  @Roles(Role.ADMIN)
+  aprobar(@Param('id', ParseIntPipe) id: number) {
+    return this.service.aprobar(id);
   }
 }

@@ -41,6 +41,18 @@ export class CuponesController {
     return cupon;
   }
 
+  @Post()
+  @Roles(Role.ADMIN, Role.COBRADOR)
+  create(@Body() dto: any) {
+    return this.service.create(dto);
+  }
+
+  @Patch(':id')
+  @Roles(Role.ADMIN, Role.COBRADOR)
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: any) {
+    return this.service.update(id, dto);
+  }
+
   @Patch(':id/pagar')
   @Roles(Role.ADMIN, Role.COBRADOR)
   pagar(@Param('id', ParseIntPipe) id: number, @Body() dto: PagarCuponDto) {
@@ -55,7 +67,7 @@ export class CuponesController {
 
   /** Disparo manual de la emisión mensual (además del cron automático). */
   @Post('generar-mensual')
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.COBRADOR)
   generarMensual(@Query('periodo') periodo?: string) {
     return this.service.generarCuponesMensuales(periodo);
   }

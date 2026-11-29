@@ -1,9 +1,22 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CasillerosService } from './casilleros.service';
 import { CreateCasilleroDto } from './dto/create-casillero.dto';
 import { QueryCasilleroDto } from './dto/query-casillero.dto';
 import { Roles } from '../common/decorators/roles.decorator';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { Role } from '../common/enums/role.enum';
 import { RolesGuard } from '../common/guards/roles.guard';
 
@@ -21,20 +34,36 @@ export class CasillerosController {
   }
 
   @Get()
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.COBRADOR, Role.SOCIO)
   findAll(@Query() query: QueryCasilleroDto) {
     return this.service.findAll(query);
   }
 
   @Get(':id')
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.COBRADOR, Role.SOCIO)
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.service.findOne(id);
   }
 
-@Patch(':id')
-  @Roles(Role.ADMIN)
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: CreateCasilleroDto) {
+  @Patch(':id')
+  @Roles(Role.ADMIN, Role.SOCIO)
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateCasilleroDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    if (user.role === Role.SOCIO) {
+      if (!user.socioId) {
+        throw new ForbiddenException('Tu usuario no está vinculado a un perfil de socio.');
+      }
+      if (dto.socioId === null || dto.socioId === undefined || Number(dto.socioId) === 0) {
+        throw new ForbiddenException('Los socios no tienen permiso para liberar casilleros.');
+      }
+      if (Number(dto.socioId) !== Number(user.socioId)) {
+        throw new ForbiddenException('Sólo puedes ocupar un casillero a tu propio nombre.');
+      }
+      return this.service.alquilar(id, user.socioId);
+    }
     return this.service.update(id, dto);
   }
 }

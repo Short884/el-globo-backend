@@ -41,6 +41,7 @@ export class SociosService {
       .createQueryBuilder('socio')
       .leftJoinAndSelect('socio.casillero', 'casillero')
       .leftJoinAndSelect('socio.grupoFamiliar', 'grupoFamiliar')
+      .leftJoinAndSelect('grupoFamiliar.integrantes', 'integrantes')
       .leftJoinAndSelect('socio.inscripciones', 'inscripciones')
       .leftJoinAndSelect('inscripciones.actividad', 'actividad');
 

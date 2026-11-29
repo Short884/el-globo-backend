@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, UseGuards } f
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { GruposFamiliaresService } from './grupos-familiares.service';
 import { CreateGrupoFamiliarDto } from './dto/create-grupo-familiar.dto';
+import { VincularIntegranteDto } from './dto/vincular-integrante.dto';
 import { Roles } from '../common/decorators/roles.decorator';
 import { Role } from '../common/enums/role.enum';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -17,6 +18,11 @@ export class GruposFamiliaresController {
   @Post()
   create(@Body() dto: CreateGrupoFamiliarDto) {
     return this.service.create(dto);
+  }
+
+  @Post('vincular')
+  vincular(@Body() dto: VincularIntegranteDto) {
+    return this.service.vincularIntegrante(dto);
   }
 
   @Get()

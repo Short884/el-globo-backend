@@ -41,6 +41,10 @@ export class Rendicion {
   @Column({ default: false })
   esUltimaSemanaDelMes: boolean;
 
+  /** Estado de aprobación de la liquidación por secretaría: PENDIENTE | APROBADA */
+  @Column({ type: 'varchar', length: 20, default: 'PENDIENTE' })
+  estado: string;
+
   @OneToMany(() => RendicionDetalle, (detalle) => detalle.rendicion, { cascade: true })
   detalles: RendicionDetalle[];
 

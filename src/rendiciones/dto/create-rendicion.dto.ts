@@ -1,6 +1,17 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { ArrayMinSize, IsArray, IsBoolean, IsInt, IsNumber, IsOptional, Min, ValidateNested } from 'class-validator';
+import {
+  ArrayMinSize,
+  IsArray,
+  IsBoolean,
+  IsDateString,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 
 export class DetalleCobranzaDto {
   @ApiProperty({ description: 'Id del cupón cobrado por el cobrador.' })
@@ -29,9 +40,11 @@ export class CreateRendicionDto {
   cobradorId: number;
 
   @ApiProperty({ example: '2026-08-03' })
+  @IsDateString()
   semanaInicio: string;
 
   @ApiProperty({ example: '2026-08-09' })
+  @IsDateString()
   semanaFin: string;
 
   @ApiProperty({ type: [DetalleCobranzaDto] })
@@ -48,4 +61,16 @@ export class CreateRendicionDto {
   @IsOptional()
   @IsBoolean()
   esUltimaSemanaDelMes?: boolean;
+
+  @IsOptional()
+  @IsNumber()
+  zonaCobro?: number;
+
+  @IsOptional()
+  @IsString()
+  estado?: string;
+
+  @IsOptional()
+  @IsDateString()
+  fechaRendicion?: string;
 }
