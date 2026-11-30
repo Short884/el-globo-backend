@@ -9,6 +9,8 @@ import { OrdenSocio } from '../common/enums/orden-socio.enum';
 import { EstadoSocio } from '../common/enums/estado-socio.enum';
 import { ConfiguracionService } from '../configuracion/configuracion.service';
 import { calcularCategoriaSocial } from '../common/utils/categoria.utils';
+import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
+import { Role } from '../common/enums/role.enum';
 
 @Injectable()
 export class SociosService {
@@ -18,19 +20,25 @@ export class SociosService {
   ) {}
 
   /** ABMC de socios (R3), validando unicidad de DNI y correo. */
-  async create(dto: CreateSocioDto): Promise<Socio> {
+  async create(dto: CreateSocioDto, user?: AuthenticatedUser): Promise<Socio> {
     await this.assertDniYEmailDisponibles(dto.dni, dto.email);
 
     const fechaNacimiento = new Date(dto.fechaNacimiento);
     const fechaAlta = dto.fechaAlta ? new Date(dto.fechaAlta) : new Date();
     const categoria = await this.calcularCategoria(fechaNacimiento, fechaAlta);
 
+    // Si es un invitado (sin sesión o sin rol ADMIN), el estado es obligatoriamente PENDIENTE
+    const esAdmin = user?.role === Role.ADMIN;
+    const estadoFinal = esAdmin
+      ? (dto.estado ?? EstadoSocio.ACTIVO)
+      : EstadoSocio.PENDIENTE;
+
     const socio = this.repo.create({
       ...dto,
       fechaNacimiento,
       fechaAlta,
       categoria,
-      estado: EstadoSocio.ACTIVO,
+      estado: estadoFinal,
     });
 
     return this.repo.save(socio);

@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsDateString, IsEmail, IsEnum, IsOptional, IsString, Length } from 'class-validator';
 import { ZonaCobro } from '../../common/enums/zona-cobro.enum';
+import { EstadoSocio } from '../../common/enums/estado-socio.enum';
 
 export class CreateSocioDto {
   @ApiProperty() @IsString() nombre: string;
@@ -29,4 +30,9 @@ export class CreateSocioDto {
   @ApiProperty({ enum: ZonaCobro, default: ZonaCobro.ZONA_0 })
   @IsEnum(ZonaCobro)
   zonaCobro: ZonaCobro;
+
+  @ApiProperty({ enum: EstadoSocio, required: false, default: EstadoSocio.ACTIVO })
+  @IsOptional()
+  @IsEnum(EstadoSocio)
+  estado?: EstadoSocio;
 }

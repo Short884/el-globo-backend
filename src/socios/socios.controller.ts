@@ -17,6 +17,7 @@ import { CreateSocioDto } from './dto/create-socio.dto';
 import { UpdateSocioDto } from './dto/update-socio.dto';
 import { QuerySocioDto } from './dto/query-socio.dto';
 import { Roles } from '../common/decorators/roles.decorator';
+import { Public } from '../common/decorators/public.decorator';
 import { Role } from '../common/enums/role.enum';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -28,6 +29,10 @@ import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interfa
  * (CUD-03/04/05); instructores y cobradores acceden en modo lectura
  * limitado a lo que necesitan (asistencia / cupones de su zona).
  */
+// ... (mantener los mismos imports)
+// Si tienes un decorador @Public() para tu JwtAuthGuard, impórtalo aquí:
+// import { Public } from '../common/decorators/public.decorator';
+
 @ApiTags('Socios')
 @ApiBearerAuth()
 @UseGuards(RolesGuard)
@@ -35,10 +40,10 @@ import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interfa
 export class SociosController {
   constructor(private readonly sociosService: SociosService) {}
 
+  @Public()
   @Post()
-  @Roles(Role.ADMIN)
-  create(@Body() dto: CreateSocioDto) {
-    return this.sociosService.create(dto);
+  create(@Body() dto: CreateSocioDto, @CurrentUser() user?: AuthenticatedUser) {
+    return this.sociosService.create(dto, user);
   }
 
   @Get()
