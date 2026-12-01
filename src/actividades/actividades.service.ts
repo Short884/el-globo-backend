@@ -17,7 +17,7 @@ export class ActividadesService {
   /** Registro de actividades (R5). El club ofrece un máximo configurable (20 por defecto). */
   async create(dto: CreateActividadDto): Promise<Actividad> {
     const config = await this.configuracionService.getOrCreate();
-    const totalActuales = await this.repo.count();
+    const totalActuales = await this.repo.count({ where: { activa: true } });
     if (totalActuales >= config.totalActividades) {
       throw new BadRequestException(
         `El club tiene un máximo configurado de ${config.totalActividades} actividades deportivas.`,
@@ -26,9 +26,12 @@ export class ActividadesService {
 
     const actividad = this.repo.create({
       ...dto,
+      horaInicio: dto.horaInicio?.trim() ? dto.horaInicio : undefined,
+      horaFin: dto.horaFin?.trim() ? dto.horaFin : undefined,
       instructor: dto.instructorId ? ({ id: dto.instructorId } as any) : null,
     });
-    return this.repo.save(actividad);
+    const saved = await this.repo.save(actividad);
+    return this.findOne(saved.id);
   }
 
   /** Vitrina pública de actividades (Invitado / Usuario Externo, CUD-01). */
