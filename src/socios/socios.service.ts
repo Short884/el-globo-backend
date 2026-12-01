@@ -54,7 +54,7 @@ export class SociosService {
       .leftJoinAndSelect('inscripciones.actividad', 'actividad');
 
     if (query.categoria) qb.andWhere('socio.categoria = :categoria', { categoria: query.categoria });
-    if (query.zonaCobro !== undefined) qb.andWhere('socio.zonaCobro = :zona', { zona: query.zonaCobro });
+    if (query.zonaCobro !== undefined) qb.andWhere('socio.zonaCobro = :zona', { zona: String(query.zonaCobro) });
     if (query.estado) qb.andWhere('socio.estado = :estado', { estado: query.estado });
     if (query.buscar) {
       qb.andWhere(

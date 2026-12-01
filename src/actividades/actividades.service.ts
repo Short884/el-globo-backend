@@ -83,12 +83,38 @@ export class ActividadesService {
   }
 
   async update(id: number, dto: UpdateActividadDto): Promise<Actividad> {
-    const actividad = await this.findOne(id);
-    Object.assign(actividad, {
-      ...dto,
-      instructor: dto.instructorId ? ({ id: dto.instructorId } as any) : actividad.instructor,
+    const actividad = await this.repo.findOne({
+      where: { id },
+      relations: { instructor: true },
     });
-    return this.repo.save(actividad);
+    if (!actividad) {
+      throw new NotFoundException(`No existe una actividad con id ${id}.`);
+    }
+
+    const { instructorId, horaInicio, horaFin, diasSemana, descripcion, cupoMaximo, ...rest } = dto as any;
+    Object.assign(actividad, rest);
+
+    if (descripcion !== undefined) {
+      actividad.descripcion = descripcion && String(descripcion).trim() ? String(descripcion).trim() : (null as any);
+    }
+    if (diasSemana !== undefined) {
+      actividad.diasSemana = diasSemana && String(diasSemana).trim() ? String(diasSemana).trim() : (null as any);
+    }
+    if (horaInicio !== undefined) {
+      actividad.horaInicio = horaInicio && String(horaInicio).trim() ? String(horaInicio).trim() : (null as any);
+    }
+    if (horaFin !== undefined) {
+      actividad.horaFin = horaFin && String(horaFin).trim() ? String(horaFin).trim() : (null as any);
+    }
+    if (cupoMaximo !== undefined) {
+      actividad.cupoMaximo = cupoMaximo ?? null;
+    }
+    if (instructorId !== undefined) {
+      actividad.instructor = instructorId ? ({ id: Number(instructorId) } as any) : null;
+    }
+
+    const saved = await this.repo.save(actividad);
+    return this.findOne(saved.id);
   }
 
   async remove(id: number): Promise<{ message: string }> {

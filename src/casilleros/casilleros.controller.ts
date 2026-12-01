@@ -56,14 +56,20 @@ export class CasillerosController {
       if (!user.socioId) {
         throw new ForbiddenException('Tu usuario no está vinculado a un perfil de socio.');
       }
+
+      // Si envía socioId en null, undefined o 0 -> solicita liberar el casillero
       if (dto.socioId === null || dto.socioId === undefined || Number(dto.socioId) === 0) {
-        throw new ForbiddenException('Los socios no tienen permiso para liberar casilleros.');
+        return this.service.liberar(id, Number(user.socioId));
       }
+
+      // Si envía un socioId -> solicita ocupar el casillero
       if (Number(dto.socioId) !== Number(user.socioId)) {
         throw new ForbiddenException('Sólo puedes ocupar un casillero a tu propio nombre.');
       }
-      return this.service.alquilar(id, user.socioId);
+
+      return this.service.alquilar(id, Number(user.socioId));
     }
+
     return this.service.update(id, dto);
   }
 }

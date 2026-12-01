@@ -33,7 +33,7 @@ async function seed() {
     { nombre: 'Zona 3', apellido: 'Rodríguez', correo: 'rodriguez.cobrador@elglobo.com.ar', zona: ZonaCobro.ZONA_3 },
   ];
   for (const c of cobradoresSeed) {
-    const existente = await cobradoresRepo.findOne({ where: { zona: c.zona } });
+    const existente = await cobradoresRepo.findOne({ where: { zona: String(c.zona) as any } });
     if (!existente) {
       await cobradoresRepo.save(cobradoresRepo.create(c));
       console.log(`✔ Cobrador creado: Sr. ${c.apellido} (${c.zona}).`);

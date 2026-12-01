@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Casillero } from './entities/casillero.entity';
@@ -85,11 +91,19 @@ export class CasillerosService {
   }
 
   /** Libera el casillero (el socio deja de pagarlo en el próximo cupón). */
-  async liberar(casilleroId: number): Promise<Casillero> {
+  async liberar(casilleroId: number, socioIdSolicitante?: number): Promise<Casillero> {
     const casillero = await this.findOne(casilleroId);
+
+    if (socioIdSolicitante !== undefined) {
+      if (!casillero.socioId || Number(casillero.socioId.id) !== Number(socioIdSolicitante)) {
+        throw new ForbiddenException('No tienes permiso para liberar un casillero que no te pertenece.');
+      }
+    }
+
     casillero.socioId = null;
     casillero.fechaAlquiler = null;
-    return this.repo.save(casillero);
+    const guardado = await this.repo.save(casillero);
+    return this.findOne(guardado.id);
   }
 
   async update(id: number, dto: CreateCasilleroDto): Promise<Casillero> {

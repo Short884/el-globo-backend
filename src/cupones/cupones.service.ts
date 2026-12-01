@@ -34,7 +34,7 @@ export class CuponesService {
 
     if (query.socioId) qb.andWhere('socio.id = :socioId', { socioId: query.socioId });
     if (query.cobradorId) qb.andWhere('cobrador.id = :cobradorId', { cobradorId: query.cobradorId });
-    if (query.zona !== undefined) qb.andWhere('cupon.zona = :zona', { zona: query.zona });
+    if (query.zona !== undefined) qb.andWhere('cupon.zona = :zona', { zona: String(query.zona) });
     if (query.estado) qb.andWhere('cupon.estado = :estado', { estado: query.estado });
     if (query.periodo) qb.andWhere('cupon.periodo = :periodo', { periodo: query.periodo });
 
@@ -294,8 +294,8 @@ export class CuponesService {
   }
 
   private async cobradorDeZona(zona: ZonaCobro): Promise<Cobrador | null> {
-    if (zona === ZonaCobro.ZONA_0) return null;
-    return this.cobradoresRepo.findOne({ where: { zona } });
+    if (Number(zona) === ZonaCobro.ZONA_0) return null;
+    return this.cobradoresRepo.findOne({ where: { zona: String(zona) as any } });
   }
 
   private async sumarActividadesDelGrupo(grupoId: number): Promise<number> {
