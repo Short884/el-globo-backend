@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1:3306
--- Tiempo de generación: 27-11-2026 a las 20:39:43
--- Versión del servidor: 8.3.0
--- Versión de PHP: 8.4.13
+-- Tiempo de generación: 01-12-2026 a las 01:23:39
+-- Versión del servidor: 8.4.7
+-- Versión de PHP: 8.3.28
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -30,11 +30,11 @@ SET time_zone = "+00:00";
 DROP TABLE IF EXISTS `actividades`;
 CREATE TABLE IF NOT EXISTS `actividades` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `nombre` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `descripcion` text COLLATE utf8mb4_unicode_ci,
+  `nombre` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `descripcion` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `arancel` decimal(12,2) NOT NULL,
-  `turno` enum('MATUTINO','VESPERTINO','NOCTURNO') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `diasSemana` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `turno` enum('MATUTINO','VESPERTINO','NOCTURNO') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `diasSemana` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `horaInicio` time DEFAULT NULL,
   `horaFin` time DEFAULT NULL,
   `cupoMaximo` int DEFAULT NULL,
@@ -95,8 +95,8 @@ CREATE TABLE IF NOT EXISTS `casilleros` (
 
 INSERT INTO `casilleros` (`id`, `numero`, `socioIdId`, `costoMensual`, `fechaAlquiler`) VALUES
 (1, 1, 13, 2500.00, '2026-08-01'),
-(2, 2, 14, 2500.00, NULL),
-(3, 3, NULL, 2500.00, '2026-11-27'),
+(2, 2, 3, 2500.00, '2026-11-29'),
+(3, 3, 32, 2500.00, '2026-11-28'),
 (4, 4, NULL, 2500.00, '2026-11-27'),
 (5, 5, 1, 2500.00, '2026-08-01'),
 (6, 6, NULL, 2500.00, '2026-11-27'),
@@ -204,24 +204,25 @@ INSERT INTO `casilleros` (`id`, `numero`, `socioIdId`, `costoMensual`, `fechaAlq
 DROP TABLE IF EXISTS `cobradores`;
 CREATE TABLE IF NOT EXISTS `cobradores` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `nombre` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `apellido` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `correo` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nombre` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `apellido` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `correo` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `comisionPorcentaje` decimal(5,2) NOT NULL DEFAULT '10.00',
-  `zona` enum('0','1','2','3') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `zona` enum('0','1','2','3') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `createdAt` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   PRIMARY KEY (`id`),
   UNIQUE KEY `IDX_fd7c0773d37ea6035ea36af17a` (`correo`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `cobradores`
 --
 
 INSERT INTO `cobradores` (`id`, `nombre`, `apellido`, `correo`, `comisionPorcentaje`, `zona`, `createdAt`) VALUES
-(1, 'Zona 1', 'Pérez', 'perez.cobrador@elglobo.com.ar', 10.00, '0', '2026-11-11 15:36:38.179882'),
-(2, 'Zona 2', 'García', 'garcia.cobrador@elglobo.com.ar', 10.00, '0', '2026-11-11 15:36:38.179882'),
-(3, 'Zona 3', 'Rodríguez', 'rodriguez.cobrador@elglobo.com.ar', 10.00, '0', '2026-11-11 15:36:38.179882');
+(1, 'Juliana', 'Pérez', 'perez.cobrador@elglobo.com.ar', 10.00, '1', '2026-11-11 15:36:38.179882'),
+(2, 'Martin', 'García', 'garcia.cobrador@elglobo.com.ar', 10.00, '3', '2026-11-11 15:36:38.179882'),
+(3, 'Susana', 'Rodríguez', 'rodriguez.cobrador@elglobo.com.ar', 10.00, '2', '2026-11-11 15:36:38.179882'),
+(4, 'Cede Central', '(Administración)', 'admin@elglobo.com.ar', 10.00, '0', '2026-11-29 00:45:31.295562');
 
 -- --------------------------------------------------------
 
@@ -273,25 +274,25 @@ CREATE TABLE IF NOT EXISTS `cupones` (
   `montoCasillero` decimal(12,2) NOT NULL DEFAULT '0.00',
   `recargoPorcentaje` decimal(5,2) NOT NULL DEFAULT '0.00',
   `montoTotal` decimal(12,2) NOT NULL,
-  `estado` enum('PENDIENTE','PAGADO','DEVUELTO','ANULADO') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDIENTE',
+  `estado` enum('PENDIENTE','PAGADO','DEVUELTO','ANULADO') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDIENTE',
   `esReemision` tinyint(1) NOT NULL DEFAULT '0',
-  `detalle` text COLLATE utf8mb4_unicode_ci,
+  `detalle` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `fechaPago` date DEFAULT NULL,
-  `periodo` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `zona` enum('0','1','2','3') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `periodo` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `zona` enum('0','1','2','3') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `fechaEmision` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   PRIMARY KEY (`id`),
   KEY `FK_b6d876bdcb988e3321db0d372e9` (`socioId`),
   KEY `FK_6b6717b88572d2b5036e39913aa` (`grupoFamiliarId`),
   KEY `FK_b4f1951e34607a82a2163938715` (`cobradorId`)
-) ENGINE=InnoDB AUTO_INCREMENT=92 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=122 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `cupones`
 --
 
 INSERT INTO `cupones` (`id`, `socioId`, `grupoFamiliarId`, `cobradorId`, `montoCuotaSocial`, `montoActividades`, `montoCasillero`, `recargoPorcentaje`, `montoTotal`, `estado`, `esReemision`, `detalle`, `fechaPago`, `periodo`, `zona`, `fechaEmision`) VALUES
-(1, 1, 1, 1, 80000.00, 49000.00, 2500.00, 0.00, 131500.00, 'PAGADO', 0, 'Recibo único de Plan Grupo Familiar.', '2026-09-30', '', '0', '2026-11-11 15:36:38.327099'),
+(1, 1, 1, 1, 80000.00, 49000.00, 2500.00, 0.00, 132500.00, 'PAGADO', 0, 'Recibo único de Plan Grupo Familiar.', '2026-09-30', '', '0', '2026-11-11 15:36:38.327099'),
 (2, 4, 2, 2, 80000.00, 50500.00, 2500.00, 0.00, 133000.00, 'PAGADO', 0, 'Recibo único de Plan Grupo Familiar.', '2026-09-25', '', '0', '2026-11-11 15:36:38.327099'),
 (3, 8, 3, 3, 80000.00, 64000.00, 2500.00, 0.00, 146500.00, 'PAGADO', 0, 'Recibo único de Plan Grupo Familiar.', '2026-09-15', '', '0', '2026-11-11 15:36:38.327099'),
 (4, 13, NULL, NULL, 0.00, 14000.00, 2500.00, 0.00, 16500.00, 'PAGADO', 0, NULL, '2026-09-07', '', '0', '2026-11-11 15:36:38.327099'),
@@ -381,7 +382,35 @@ INSERT INTO `cupones` (`id`, `socioId`, `grupoFamiliarId`, `cobradorId`, `montoC
 (88, 38, NULL, 2, 35000.00, 16500.00, 0.00, 0.00, 51500.00, 'PAGADO', 0, NULL, '2026-11-05', '', '0', '2026-11-11 15:36:38.327099'),
 (89, 39, NULL, 3, 35000.00, 15000.00, 0.00, 0.00, 50000.00, 'PAGADO', 0, NULL, '2026-11-06', '', '0', '2026-11-11 15:36:38.327099'),
 (90, 40, NULL, 1, 50000.00, 25000.00, 0.00, 0.00, 75000.00, 'PAGADO', 0, NULL, '2026-11-04', '', '0', '2026-11-11 15:36:38.327099'),
-(91, 29, NULL, 3, 50000.00, 9500.00, 2500.00, 5.00, 65100.00, 'PENDIENTE', 1, 'Reemisión del período 2026-10 impago, con recargo del 5%.', NULL, '', '0', '2026-11-11 15:36:38.327099');
+(91, 29, NULL, 3, 50000.00, 9500.00, 2500.00, 5.00, 65100.00, 'PENDIENTE', 1, 'Reemisión del período 2026-10 impago, con recargo del 5%.', NULL, '', '0', '2026-11-11 15:36:38.327099'),
+(92, 7, 2, 4, 4500.00, 13500.00, 0.00, 0.00, 18000.00, 'PAGADO', 0, 'Atletismo: $6500; Fútbol Infantil: $7000', '2026-11-29', '2026-11', '0', '2026-11-29 00:07:03.964676'),
+(95, 1, 1, NULL, 80000.00, 70000.00, 5000.00, 0.00, 155000.00, 'PENDIENTE', 0, 'Recibo único de Plan Grupo Familiar.', NULL, '2026-11', '0', '2026-11-30 18:48:54.958214'),
+(96, 4, 2, NULL, 80000.00, 75500.00, 2500.00, 0.00, 158000.00, 'PENDIENTE', 0, 'Recibo único de Plan Grupo Familiar.', NULL, '2026-11', '0', '2026-11-30 18:48:54.964218'),
+(97, 8, 3, NULL, 80000.00, 64000.00, 2500.00, 0.00, 146500.00, 'PENDIENTE', 0, 'Recibo único de Plan Grupo Familiar.', NULL, '2026-11', '0', '2026-11-30 18:48:54.968218'),
+(98, 13, NULL, NULL, 0.00, 14000.00, 2500.00, 0.00, 16500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:54.970700'),
+(99, 14, NULL, NULL, 0.00, 17000.00, 0.00, 0.00, 17000.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:54.973130'),
+(100, 15, NULL, NULL, 0.00, 13500.00, 0.00, 0.00, 13500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:54.975644'),
+(101, 16, NULL, NULL, 50000.00, 9000.00, 0.00, 0.00, 59000.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:54.978394'),
+(102, 17, NULL, NULL, 50000.00, 15000.00, 0.00, 0.00, 65000.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:54.980663'),
+(103, 18, NULL, NULL, 50000.00, 8000.00, 2500.00, 0.00, 60500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:54.983091'),
+(104, 19, NULL, NULL, 50000.00, 23000.00, 2500.00, 0.00, 75500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:54.985711'),
+(105, 20, NULL, NULL, 50000.00, 25500.00, 0.00, 0.00, 75500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:54.989117'),
+(106, 21, NULL, NULL, 50000.00, 24000.00, 2500.00, 0.00, 76500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:54.991417'),
+(107, 22, NULL, NULL, 50000.00, 17000.00, 0.00, 0.00, 67000.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:54.994509'),
+(108, 23, NULL, NULL, 50000.00, 23500.00, 0.00, 0.00, 73500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:54.997875'),
+(109, 24, NULL, NULL, 50000.00, 24500.00, 2500.00, 0.00, 77000.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:55.000259'),
+(110, 25, NULL, NULL, 50000.00, 8000.00, 0.00, 0.00, 58000.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:55.002639'),
+(111, 29, NULL, NULL, 50000.00, 9500.00, 2500.00, 0.00, 62000.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:55.004858'),
+(112, 30, NULL, NULL, 50000.00, 26000.00, 2500.00, 0.00, 78500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:55.007284'),
+(113, 32, NULL, NULL, 50000.00, 15000.00, 2500.00, 0.00, 67500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:55.009447'),
+(114, 33, NULL, NULL, 35000.00, 18500.00, 0.00, 0.00, 53500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:55.011613'),
+(115, 34, NULL, NULL, 35000.00, 7000.00, 0.00, 0.00, 42000.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:55.014077'),
+(116, 35, NULL, NULL, 35000.00, 8500.00, 0.00, 0.00, 43500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:55.016383'),
+(117, 36, NULL, NULL, 35000.00, 5000.00, 2500.00, 0.00, 42500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:55.018951'),
+(118, 37, NULL, NULL, 35000.00, 7000.00, 0.00, 0.00, 42000.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:55.021093'),
+(119, 38, NULL, NULL, 35000.00, 16500.00, 0.00, 0.00, 51500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:55.024988'),
+(120, 39, NULL, NULL, 35000.00, 8500.00, 0.00, 0.00, 43500.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:55.027427'),
+(121, 40, NULL, NULL, 50000.00, 25000.00, 0.00, 0.00, 75000.00, 'PENDIENTE', 0, NULL, NULL, '2026-11', '0', '2026-11-30 18:48:55.029515');
 
 -- --------------------------------------------------------
 
@@ -505,13 +534,13 @@ INSERT INTO `inscripciones` (`id`, `socioId`, `actividadId`, `activa`, `fechaIns
 DROP TABLE IF EXISTS `instructores`;
 CREATE TABLE IF NOT EXISTS `instructores` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `nombre` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `apellido` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `telefono` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `nombre` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `apellido` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `telefono` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `sueldo` decimal(12,2) DEFAULT NULL,
   `createdAt` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
-  `dni` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `dni` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `IDX_10ff8bd3128cb60e9509e2e79d` (`email`)
 ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -547,40 +576,42 @@ CREATE TABLE IF NOT EXISTS `rendiciones` (
   `montoNeto` decimal(12,2) NOT NULL,
   `esUltimaSemanaDelMes` tinyint(1) NOT NULL DEFAULT '0',
   `fechaRendicion` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `estado` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDIENTE',
   PRIMARY KEY (`id`),
   KEY `FK_c6326dc00a05216e25e90f20648` (`cobradorId`)
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `rendiciones`
 --
 
-INSERT INTO `rendiciones` (`id`, `cobradorId`, `semanaInicio`, `semanaFin`, `montoRecaudado`, `comisionCalculada`, `montoNeto`, `esUltimaSemanaDelMes`, `fechaRendicion`) VALUES
-(1, 1, '2026-08-31', '2026-09-06', 19500.00, 1950.00, 17550.00, 0, '2026-11-11 15:36:39.255576'),
-(2, 1, '2026-09-07', '2026-09-13', 104000.00, 10400.00, 93600.00, 0, '2026-11-11 15:36:39.255576'),
-(3, 1, '2026-09-21', '2026-09-27', 132500.00, 13250.00, 119250.00, 0, '2026-11-11 15:36:39.255576'),
-(4, 1, '2026-09-28', '2026-10-04', 207000.00, 20700.00, 186300.00, 1, '2026-11-11 15:36:39.255576'),
-(5, 1, '2026-10-05', '2026-10-11', 308000.00, 30800.00, 277200.00, 0, '2026-11-11 15:36:39.255576'),
-(6, 1, '2026-10-12', '2026-10-18', 160925.00, 16092.50, 144832.50, 0, '2026-11-11 15:36:39.255576'),
-(7, 1, '2026-10-19', '2026-10-25', 170000.00, 17000.00, 153000.00, 0, '2026-11-11 15:36:39.255576'),
-(8, 1, '2026-10-26', '2026-11-01', 0.00, 0.00, 0.00, 1, '2026-11-11 15:36:39.255576'),
-(9, 1, '2026-11-02', '2026-11-08', 481000.00, 48100.00, 432900.00, 0, '2026-11-11 15:36:39.255576'),
-(10, 2, '2026-08-31', '2026-09-06', 51500.00, 5150.00, 46350.00, 0, '2026-11-11 15:36:39.255576'),
-(11, 2, '2026-09-14', '2026-09-20', 66500.00, 6650.00, 59850.00, 0, '2026-11-11 15:36:39.255576'),
-(12, 2, '2026-09-21', '2026-09-27', 293000.00, 29300.00, 263700.00, 0, '2026-11-11 15:36:39.255576'),
-(13, 2, '2026-09-28', '2026-10-04', 76500.00, 7650.00, 68850.00, 1, '2026-11-11 15:36:39.255576'),
-(14, 2, '2026-10-05', '2026-10-11', 184500.00, 18450.00, 166050.00, 0, '2026-11-11 15:36:39.255576'),
-(15, 2, '2026-10-12', '2026-10-18', 108500.00, 10850.00, 97650.00, 0, '2026-11-11 15:36:39.255576'),
-(16, 2, '2026-10-19', '2026-10-25', 144500.00, 14450.00, 130050.00, 0, '2026-11-11 15:36:39.255576'),
-(17, 2, '2026-10-26', '2026-11-01', 0.00, 0.00, 0.00, 1, '2026-11-11 15:36:39.255576'),
-(18, 2, '2026-11-02', '2026-11-08', 329000.00, 32900.00, 296100.00, 0, '2026-11-11 15:36:39.255576'),
-(19, 3, '2026-09-07', '2026-09-13', 73500.00, 7350.00, 66150.00, 0, '2026-11-11 15:36:39.255576'),
-(20, 3, '2026-09-14', '2026-09-20', 263500.00, 26350.00, 237150.00, 0, '2026-11-11 15:36:39.255576'),
-(21, 3, '2026-09-28', '2026-10-04', 117000.00, 11700.00, 105300.00, 1, '2026-11-11 15:36:39.255576'),
-(22, 3, '2026-10-05', '2026-10-11', 140500.00, 14050.00, 126450.00, 0, '2026-11-11 15:36:39.255576'),
-(23, 3, '2026-10-19', '2026-10-25', 55000.00, 5500.00, 49500.00, 0, '2026-11-11 15:36:39.255576'),
-(24, 3, '2026-10-26', '2026-11-01', 196500.00, 19650.00, 176850.00, 1, '2026-11-11 15:36:39.255576'),
-(25, 3, '2026-11-02', '2026-11-08', 105000.00, 10500.00, 94500.00, 0, '2026-11-11 15:36:39.255576');
+INSERT INTO `rendiciones` (`id`, `cobradorId`, `semanaInicio`, `semanaFin`, `montoRecaudado`, `comisionCalculada`, `montoNeto`, `esUltimaSemanaDelMes`, `fechaRendicion`, `estado`) VALUES
+(1, 1, '2026-08-31', '2026-09-06', 19500.00, 1950.00, 17550.00, 0, '2026-11-11 15:36:39.255576', 'APROBADA'),
+(2, 1, '2026-09-07', '2026-09-13', 104000.00, 10400.00, 93600.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(3, 1, '2026-09-21', '2026-09-27', 132500.00, 13250.00, 119250.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(4, 1, '2026-09-28', '2026-10-04', 207000.00, 20700.00, 186300.00, 1, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(5, 1, '2026-10-05', '2026-10-11', 308000.00, 30800.00, 277200.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(6, 1, '2026-10-12', '2026-10-18', 160925.00, 16092.50, 144832.50, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(7, 1, '2026-10-19', '2026-10-25', 170000.00, 17000.00, 153000.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(8, 1, '2026-10-26', '2026-11-01', 0.00, 0.00, 0.00, 1, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(9, 1, '2026-11-02', '2026-11-08', 481000.00, 48100.00, 432900.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(10, 2, '2026-08-31', '2026-09-06', 51500.00, 5150.00, 46350.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(11, 2, '2026-09-14', '2026-09-20', 66500.00, 6650.00, 59850.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(12, 2, '2026-09-21', '2026-09-27', 293000.00, 29300.00, 263700.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(13, 2, '2026-09-28', '2026-10-04', 76500.00, 7650.00, 68850.00, 1, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(14, 2, '2026-10-05', '2026-10-11', 184500.00, 18450.00, 166050.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(15, 2, '2026-10-12', '2026-10-18', 108500.00, 10850.00, 97650.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(16, 2, '2026-10-19', '2026-10-25', 144500.00, 14450.00, 130050.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(17, 2, '2026-10-26', '2026-11-01', 0.00, 0.00, 0.00, 1, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(18, 2, '2026-11-02', '2026-11-08', 329000.00, 32900.00, 296100.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(19, 3, '2026-09-07', '2026-09-13', 73500.00, 7350.00, 66150.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(20, 3, '2026-09-14', '2026-09-20', 263500.00, 26350.00, 237150.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(21, 3, '2026-09-28', '2026-10-04', 117000.00, 11700.00, 105300.00, 1, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(22, 3, '2026-10-05', '2026-10-11', 140500.00, 14050.00, 126450.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(23, 3, '2026-10-19', '2026-10-25', 55000.00, 5500.00, 49500.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(24, 3, '2026-10-26', '2026-11-01', 196500.00, 19650.00, 176850.00, 1, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(25, 3, '2026-11-02', '2026-11-08', 105000.00, 10500.00, 94500.00, 0, '2026-11-11 15:36:39.255576', 'PENDIENTE'),
+(26, 4, '2026-11-22', '2026-11-29', 18000.00, 1800.00, 16200.00, 0, '2026-11-29 11:47:37.823644', 'APROBADA');
 
 -- --------------------------------------------------------
 
@@ -598,7 +629,7 @@ CREATE TABLE IF NOT EXISTS `rendicion_detalles` (
   PRIMARY KEY (`id`),
   KEY `FK_a563abb9160d1617d253d89d479` (`rendicionId`),
   KEY `FK_6cdb4a02b1140a1cd7e011b58b3` (`cuponId`)
-) ENGINE=InnoDB AUTO_INCREMENT=65 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=66 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `rendicion_detalles`
@@ -668,7 +699,8 @@ INSERT INTO `rendicion_detalles` (`id`, `rendicionId`, `cuponId`, `importeCobrad
 (61, 24, 50, 0.00, 0),
 (62, 25, 69, 5000.00, 1),
 (63, 25, 85, 50000.00, 1),
-(64, 25, 89, 50000.00, 1);
+(64, 25, 89, 50000.00, 1),
+(65, 26, 92, 18000.00, 1);
 
 -- --------------------------------------------------------
 
@@ -679,28 +711,28 @@ INSERT INTO `rendicion_detalles` (`id`, `rendicionId`, `cuponId`, `importeCobrad
 DROP TABLE IF EXISTS `socios`;
 CREATE TABLE IF NOT EXISTS `socios` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `nombre` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `apellido` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `dni` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nombre` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `apellido` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `dni` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `fechaNacimiento` date NOT NULL,
   `fechaAlta` date NOT NULL,
-  `direccion` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `localidad` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `telefono` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `categoria` enum('CADETE','ACTIVO','VITALICIO') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `estado` enum('ACTIVO','MOROSO','SUSPENDIDO','BAJA') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVO',
+  `direccion` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `localidad` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `telefono` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `categoria` enum('CADETE','ACTIVO','VITALICIO') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `estado` enum('PENDIENTE','ACTIVO','MOROSO','SUSPENDIDO','BAJA') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVO',
   `mesesImpagosConsecutivos` int NOT NULL DEFAULT '0',
   `grupoFamiliarId` int DEFAULT NULL,
-  `rolGrupoFamiliar` enum('TITULAR','CONYUGE','HIJO') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `zonaCobro` enum('0','1','2','3') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0',
+  `rolGrupoFamiliar` enum('TITULAR','CONYUGE','HIJO') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `zonaCobro` enum('0','1','2','3') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0',
   `createdAt` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   `updatedAt` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
   PRIMARY KEY (`id`),
   UNIQUE KEY `IDX_6a5c452cf970b4cc88a1d31785` (`dni`),
   UNIQUE KEY `IDX_2e5b4f94a9a1c2eca0ca91bdc4` (`email`),
   KEY `FK_0274ea6c64f7bb00aa2f87b036c` (`grupoFamiliarId`)
-) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=45 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `socios`
@@ -712,7 +744,7 @@ INSERT INTO `socios` (`id`, `nombre`, `apellido`, `dni`, `fechaNacimiento`, `fec
 (3, 'Tomás', 'Giménez', '55337510', '2012-07-05', '2018-02-20', 'Sarmiento 2196', 'Rosario', '341-5764186', 'tomas.gimenez@mail.com', 'CADETE', 'ACTIVO', 0, 1, 'HIJO', '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
 (4, 'Pablo', 'Acosta', '50944036', '1978-01-30', '2009-05-15', 'Rioja 1082', 'Funes', '341-6460046', 'pablo.acosta@mail.com', 'ACTIVO', 'ACTIVO', 0, 2, 'TITULAR', '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
 (5, 'Valeria', 'Domínguez', '18170110', '1979-11-18', '2009-05-15', 'Rioja 1082', 'Funes', '341-6576159', 'valeria.dominguez@mail.com', 'ACTIVO', 'ACTIVO', 0, 2, 'CONYUGE', '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
-(6, 'Lucía', 'Acosta', '50819091', '2010-03-14', '2015-08-01', 'Rioja 1082', 'Funes', '341-4411258', 'lucia.acosta@mail.com', 'CADETE', 'ACTIVO', 0, 2, 'HIJO', '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
+(6, 'Lucía', 'Acosta', '50819091', '2010-03-12', '2015-07-30', 'Rioja 1082', 'Funes', '341-4411258', 'lucia.acosta@mail.com', 'CADETE', 'ACTIVO', 0, 2, 'HIJO', '0', '2026-11-11 15:36:38.703066', '2026-11-29 12:30:58.000000'),
 (7, 'Bruno', 'Acosta', '54225646', '2014-12-02', '2020-03-01', 'Rioja 1082', 'Funes', '341-6849563', 'bruno.acosta@mail.com', 'CADETE', 'ACTIVO', 0, 2, 'HIJO', '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
 (8, 'Ricardo', 'Benítez', '44656808', '1975-06-08', '2005-10-22', 'Entre Ríos 1560', 'Villa Gobernador Gálvez', '341-5054922', 'ricardo.benitez@mail.com', 'ACTIVO', 'ACTIVO', 0, 3, 'TITULAR', '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
 (9, 'Silvana', 'Pereyra', '43256051', '1977-02-27', '2005-10-22', 'Entre Ríos 1560', 'Villa Gobernador Gálvez', '341-6154142', 'silvana.pereyra@mail.com', 'ACTIVO', 'ACTIVO', 0, 3, 'CONYUGE', '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
@@ -737,7 +769,7 @@ INSERT INTO `socios` (`id`, `nombre`, `apellido`, `dni`, `fechaNacimiento`, `fec
 (28, 'Marcos', 'Rivas', '50850965', '1991-08-25', '2018-01-15', 'San Martín 1165', 'Rosario', '341-5509680', 'marcos.rivas@mail.com', 'ACTIVO', 'SUSPENDIDO', 2, NULL, NULL, '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
 (29, 'Paula', 'Aguirre', '50585993', '1994-03-13', '2019-11-02', 'Sarmiento 3240', 'Granadero Baigorria', '341-5957297', 'paula.aguirre@mail.com', 'ACTIVO', 'ACTIVO', 1, NULL, NULL, '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
 (30, 'Leandro', 'Cabrera', '51363650', '1988-10-29', '2016-02-22', 'Sarmiento 2819', 'Rosario', '341-5821290', 'leandro.cabrera@mail.com', 'ACTIVO', 'ACTIVO', 0, NULL, NULL, '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
-(31, 'Natalia', 'Gómez', '20256196', '2000-12-12', '2023-04-03', 'Entre Ríos 1974', 'Funes', '341-5216638', 'natalia.gomez@mail.com', 'ACTIVO', 'BAJA', 0, NULL, NULL, '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
+(31, 'Natalia', 'Gómez', '20256196', '2000-12-10', '2023-04-01', 'Entre Ríos 1974', 'Funes', '341-5216638', 'natalia.gomez@mail.com', 'ACTIVO', 'BAJA', 0, NULL, NULL, '0', '2026-11-11 15:36:38.703066', '2026-11-30 22:07:00.000000'),
 (32, 'Ignacio', 'Torres', '24601766', '1993-09-14', '2026-10-20', 'Sarmiento 1160', 'Rosario', '341-5838996', 'ignacio.torres@mail.com', 'ACTIVO', 'ACTIVO', 0, NULL, NULL, '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
 (33, 'Emma', 'Fernández', '53598748', '2010-02-02', '2019-03-01', 'Moreno 3081', 'Rosario', '341-4767762', 'emma.fernandez@mail.com', 'CADETE', 'ACTIVO', 0, NULL, NULL, '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
 (34, 'Santino', 'López', '54038740', '2012-05-16', '2020-03-01', 'Av. Francia 2141', 'Funes', '341-4269673', 'santino.lopez@mail.com', 'CADETE', 'ACTIVO', 0, NULL, NULL, '0', '2026-11-11 15:36:38.703066', '2026-11-11 15:36:38.765145'),
@@ -757,9 +789,9 @@ INSERT INTO `socios` (`id`, `nombre`, `apellido`, `dni`, `fechaNacimiento`, `fec
 DROP TABLE IF EXISTS `users`;
 CREATE TABLE IF NOT EXISTS `users` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `role` enum('ADMIN','COBRADOR','INSTRUCTOR','SOCIO') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` enum('PUBLICO','ADMIN','COBRADOR','INSTRUCTOR','SOCIO') COLLATE utf8mb4_unicode_ci NOT NULL,
   `activo` tinyint(1) NOT NULL DEFAULT '1',
   `socioId` int DEFAULT NULL,
   `instructorId` int DEFAULT NULL,
@@ -770,7 +802,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   UNIQUE KEY `REL_c0adbac3730867bcf573015956` (`socioId`),
   UNIQUE KEY `REL_492129c26d850560bb1b12c776` (`instructorId`),
   UNIQUE KEY `REL_db194b55c82884931091908ab7` (`cobradorId`)
-) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `users`
