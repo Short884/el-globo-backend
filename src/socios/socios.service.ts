@@ -95,12 +95,13 @@ export class SociosService {
       relations: {
         casillero: true,
         grupoFamiliar: {
-          integrantes: true
+          integrantes: true,
         },
         inscripciones: {
-          actividad: true
+          actividad: true,
         },
-        cupones: true
+        cupones: true,
+        user: true, // 👈 Agregamos user para verificar si tiene cuenta asociada
       },
     });
     if (!socio) {
@@ -128,9 +129,27 @@ export class SociosService {
     return this.repo.save(socio);
   }
 
-  /** Baja de socio (CUD-27): baja lógica para preservar el historial de cupones. */
+  /**
+   * Baja de socio (CUD-27):
+   * - Si está PENDIENTE (solicitud no aprobada), se elimina físicamente de la BD.
+   * - Si ya fue socio, se aplica baja lógica para preservar historial de cupones.
+   */
   async remove(id: number): Promise<{ message: string }> {
     const socio = await this.findOne(id);
+
+    if (socio.estado === EstadoSocio.PENDIENTE) {
+      // Si el solicitante tiene un registro en la tabla users, lo eliminamos primero
+      // para evitar conflictos de clave foránea (FK) y liberar su email de acceso
+      if (socio.user) {
+        await this.repo.manager.remove(socio.user);
+      }
+
+      await this.repo.remove(socio);
+      return {
+        message: `La solicitud pendiente de ${socio.apellido}, ${socio.nombre} fue eliminada definitivamente de la base de datos.`,
+      };
+    }
+
     socio.estado = EstadoSocio.BAJA;
     await this.repo.save(socio);
     return { message: `El socio ${socio.apellido}, ${socio.nombre} fue dado de baja.` };
